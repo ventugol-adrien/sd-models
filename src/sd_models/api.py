@@ -115,6 +115,23 @@ def image_options(
     }
 
 
+def int8_options(
+    options: Annotated[dict[str, object], Depends(image_options)],
+    model_path: Annotated[Path | None, Form(alias="model-path")] = None,
+    encoder_path: Annotated[Path | None, Form(alias="encoder-path")] = None,
+    vae_path: Annotated[Path | None, Form(alias="vae-path")] = None,
+    components_path: Annotated[Path | None, Form(alias="components-path")] = None,
+    negative_prompt: Annotated[str | None, Form(alias="negative-prompt")] = None,
+) -> dict[str, object]:
+    return options | {
+        "model_path": model_path,
+        "encoder_path": encoder_path,
+        "vae_path": vae_path,
+        "components_path": components_path,
+        "negative_prompt": negative_prompt,
+    }
+
+
 def image_to_image_options(
     options: Annotated[dict[str, object], Depends(image_options)],
     strength: Annotated[float | None, Form()] = None,

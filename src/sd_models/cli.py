@@ -45,12 +45,30 @@ def flux_parser(
     return result
 
 
-def image_inputs(parser: ArgumentParser) -> None:
+def reference_images(parser: ArgumentParser) -> None:
     parser.add_argument(
         "--init-image", type=Path, action="append", required=True,
         help="Repeat for additional references",
     )
+
+
+def image_inputs(parser: ArgumentParser) -> None:
+    reference_images(parser)
     parser.add_argument("--strength", type=float, help="Denoising strength (0 to 1)")
+
+
+def int8_parser(command: str, default_config: Path | None = None) -> ArgumentParser:
+    result = parser(command, command.rsplit("_", 1)[0], default_config)
+    result.add_argument("--negative-prompt")
+    result.add_argument("--model-path", type=Path)
+    result.add_argument("--encoder-path", type=Path)
+    result.add_argument("--vae-path", type=Path)
+    result.add_argument("--components-path", type=Path)
+    if command == "moss_int8_i2i":
+        image_inputs(result)
+    elif command.endswith("_i2i"):
+        reference_images(result)
+    return result
 
 
 def sdxl_parser(

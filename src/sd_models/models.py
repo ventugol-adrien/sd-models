@@ -113,6 +113,32 @@ class SdxlSettings(ImageSettings):
     strength: Strength = 0.5
 
 
+class Int8Settings(ImageSettings):
+    model_path: Path
+    encoder_path: Path
+    vae_path: Path | None = None
+    components_path: Path
+    width: ImageDimension = 1024
+    height: ImageDimension = 1024
+    batch_size: PositiveInt = 1
+    negative_prompt: str = ""
+
+
+class MossSettings(Int8Settings):
+    family: Literal["moss"]
+    model: Literal["moss_int8"]
+    strength: Strength = 0.75
+    steps: PositiveInt = 50
+    cfg: GuidanceScale = 3
+
+
+class Qwen21Settings(Int8Settings):
+    family: Literal["qwen21"]
+    model: Literal["qwen21_int8"]
+    steps: PositiveInt = 40
+    cfg: GuidanceScale = 1
+
+
 class KreaSettings(ImageSettings):
     family: Literal["krea2"]
     model: Literal["krea2_fp8"]
