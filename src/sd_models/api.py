@@ -13,7 +13,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import ValidationError
 from starlette.background import BackgroundTask
 
-from sd_models.models import DEFAULT_UPSCALER
+from sd_models.models import DEFAULT_UPSCALER, Sampler
 
 
 @dataclass(frozen=True)
@@ -26,6 +26,7 @@ class GenerationForm:
     prompt: str
     seed: int
     output: str | None
+    sampler: Sampler | None = None
 
     def overrides(self) -> dict[str, str]:
         return {
@@ -34,6 +35,7 @@ class GenerationForm:
                 "width": self.width,
                 "height": self.height,
                 "steps": self.steps,
+                "sampler": self.sampler,
             }.items()
             if value is not None
         }
@@ -67,8 +69,9 @@ def generation_form(
     steps: Annotated[int | None, Form()] = None,
     seed: Annotated[int, Form()] = -1,
     output: Annotated[str | None, Form()] = None,
+    sampler: Annotated[Sampler | None, Form()] = None,
 ) -> GenerationForm:
-    return GenerationForm(config, preset, width, height, steps, prompt, seed, output)
+    return GenerationForm(config, preset, width, height, steps, prompt, seed, output, sampler)
 
 
 def depth_form(

@@ -1,7 +1,7 @@
 from argparse import ArgumentParser, BooleanOptionalAction
 from pathlib import Path
 
-from sd_models.models import DEFAULT_UPSCALER
+from sd_models.models import DEFAULT_UPSCALER, GenerationSettings, MiniMaxSettings, MossSettings, SdxlSettings
 
 
 def generation_parser(
@@ -13,6 +13,12 @@ def generation_parser(
     parser.add_argument("--width", type=int, help="Output width")
     parser.add_argument("--height", type=int, help="Output height")
     parser.add_argument("--steps", type=int, help="Number of inference steps")
+    settings = {
+        "minimax_fp8": MiniMaxSettings,
+        "moss_int8": MossSettings,
+        "sdxl_juggernaut": SdxlSettings,
+    }.get(preset, GenerationSettings)
+    parser.add_argument("--sampler", choices=settings.supported_samplers)
     parser.add_argument("--prompt", required=True, help="Generation prompt")
     parser.add_argument("--seed", type=int, default=-1, help="Random seed")
     parser.add_argument("--output", type=Path, default=Path(output))
@@ -76,7 +82,7 @@ def sdxl_parser(
 ) -> ArgumentParser:
     result = parser(description, "sdxl_juggernaut", default_config)
     result.add_argument("--negative-prompt")
-    result.add_argument("--scheduler", choices=["dpmpp_2m", "euler"])
+    result.add_argument("--scheduler", dest="sampler", choices=SdxlSettings.supported_samplers)
     result.add_argument("--prediction-type", choices=["epsilon", "v_prediction"])
     return result
 

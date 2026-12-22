@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, ClassVar, Literal, Self
 
 from PIL import Image
 from pydantic import (
@@ -33,9 +33,26 @@ VideoFrames = Annotated[int, Field(ge=124, le=345), AfterValidator(_validate_fra
 VideoSteps = Annotated[int, Field(ge=2)]
 
 
-class MiniMaxSettings(BaseModel):
+Sampler = Literal["euler", "dpmpp_2m", "native"]
+
+
+class GenerationSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
+    supported_samplers: ClassVar[tuple[Sampler, ...]] = ("euler",)
+    sampler: Sampler = "euler"
+
+    @field_validator("sampler")
+    @classmethod
+    def check_sampler(cls, value: Sampler) -> Sampler:
+        if value not in cls.supported_samplers:
+            raise ValueError(f"{cls.__name__} supports: {', '.join(cls.supported_samplers)}")
+        return value
+
+
+class MiniMaxSettings(GenerationSettings):
+    supported_samplers = ("native",)
+    sampler: Sampler = "native"
     family: Literal["minimax"]
     model: Literal["minimax_fp8"]
     model_path: Path
@@ -89,9 +106,7 @@ class CannyRequest(ImageMapRequest):
         return self
 
 
-class ImageSettings(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
+class ImageSettings(GenerationSettings):
     steps: PositiveInt
     cfg: GuidanceScale
     batch_size: PositiveInt
@@ -107,10 +122,23 @@ class SdxlSettings(ImageSettings):
     save_pipeline: bool = False
     width: SdxlDimension
     height: SdxlDimension
-    scheduler: Literal["dpmpp_2m", "euler"] = "dpmpp_2m"
+    supported_samplers = ("dpmpp_2m", "euler")
+    sampler: Sampler = "dpmpp_2m"
     prediction_type: Literal["epsilon", "v_prediction"] = "epsilon"
     negative_prompt: str = ""
     strength: Strength = 0.5
+
+    @model_validator(mode="before")
+    @classmethod
+    def legacy_scheduler(cls, values: object) -> object:
+        if isinstance(values, dict) and "scheduler" in values:
+            values = values.copy()
+            values.setdefault("sampler", values.pop("scheduler"))
+        return values
+
+    @property
+    def scheduler(self) -> Sampler:
+        return self.sampler
 
 
 class Int8Settings(ImageSettings):
@@ -127,6 +155,7 @@ class Int8Settings(ImageSettings):
 class MossSettings(Int8Settings):
     family: Literal["moss"]
     model: Literal["moss_int8"]
+    supported_samplers = ("euler", "dpmpp_2m")
     strength: Strength = 0.75
     steps: PositiveInt = 50
     cfg: GuidanceScale = 3

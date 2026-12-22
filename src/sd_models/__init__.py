@@ -1,6 +1,7 @@
 from sd_models.models import (
     CannyRequest,
     FluxSettings,
+    GenerationSettings,
     ImageMapRequest,
     ImageToImageRequest,
     KreaSettings,
@@ -18,7 +19,7 @@ from sd_models.models import (
 )
 
 __all__ = [
-    "MossSettings", "Qwen21Settings",
+    "GenerationSettings", "MossSettings", "Qwen21Settings",
     "MiniMaxI2VRequest", "MiniMaxSettings", "MiniMaxT2VRequest",
     "CannyRequest", "FluxSettings", "ImageMapRequest", "ImageToImageRequest",
     "KreaSettings", "Preset", "SdxlSettings", "SdxlI2IRequest", "SdxlT2IRequest",
