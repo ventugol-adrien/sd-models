@@ -143,7 +143,6 @@ class SdxlSettings(ImageSettings):
 
 class Int8Settings(ImageSettings):
     model_path: Path
-    encoder_path: Path
     vae_path: Path | None = None
     components_path: Path
     width: ImageDimension = 1024
@@ -155,6 +154,9 @@ class Int8Settings(ImageSettings):
 class MossSettings(Int8Settings):
     family: Literal["moss"]
     model: Literal["moss_int8"]
+    encoder_path: Path | None = None
+    llm_offload: bool | None = None
+    llm_model: str = "qwen3.5-9b-moss"
     supported_samplers = ("euler", "dpmpp_2m")
     strength: Strength = 0.75
     steps: PositiveInt = 50
@@ -164,6 +166,7 @@ class MossSettings(Int8Settings):
 class Qwen21Settings(Int8Settings):
     family: Literal["qwen21"]
     model: Literal["qwen21_int8"]
+    encoder_path: Path
     steps: PositiveInt = 40
     cfg: GuidanceScale = 1
 
